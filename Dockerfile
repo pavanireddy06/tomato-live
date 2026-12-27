@@ -1,9 +1,9 @@
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
 COPY pom.xml .
-RUN mvn -q -B dependency:go-offline
+RUN set -eu;     for attempt in 1 2 3 4 5; do       if mvn -q -B dependency:go-offline; then exit 0; fi;       if [ "$attempt" -eq 5 ]; then exit 1; fi;       sleep $((attempt * 10));     done
 COPY src ./src
-RUN mvn -q -B -DskipTests package
+RUN set -eu;     for attempt in 1 2 3 4 5; do       if mvn -q -B -DskipTests package; then exit 0; fi;       if [ "$attempt" -eq 5 ]; then exit 1; fi;       sleep $((attempt * 10));     done
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
