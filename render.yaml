@@ -1,0 +1,22 @@
+# Render Blueprint. Database: use a free Postgres that does not expire (Neon or Supabase) and put its
+# connection details in the DB_* variables below (Render's own free Postgres is deleted after 30 days).
+services:
+  - type: web
+    name: tomato-live
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - { key: DB_HOST, sync: false }
+      - { key: DB_PORT, value: "5432" }
+      - { key: DB_NAME, sync: false }
+      - { key: DB_USER, sync: false }
+      - { key: DB_PASSWORD, sync: false }
+      - { key: DB_PARAMS, value: "?sslmode=require" }
+      - { key: DB_POOL, value: "10" }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: ADMIN_BOOTSTRAP_KEY, generateValue: true }
+      - { key: EVAL_ENABLED, value: "true" }
+      - { key: MOCK_PAYMENTS_ENABLED, value: "true" }
+      - { key: PAYMENT_WEBHOOK_SECRET, value: whsec_aiopen_r2_test }
+      - { key: ANTHROPIC_API_KEY, sync: false }

@@ -1,0 +1,25 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: tomato
+      POSTGRES_PASSWORD: tomato
+      POSTGRES_DB: tomato
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tomato"]
+      interval: 3s
+      retries: 20
+  app:
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["8080:8080"]
+    environment:
+      DB_HOST: db
+      JWT_SECRET: local-dev-secret-local-dev-secret-1234
+      ADMIN_BOOTSTRAP_KEY: local-admin-key
+      EVAL_ENABLED: "true"
+      MOCK_PAYMENTS_ENABLED: "true"
+      PAYMENT_WEBHOOK_SECRET: whsec_aiopen_r2_test
+      # ANTHROPIC_API_KEY: sk-ant-...   (optional; without it support uses the deterministic tool-based fallback)
